@@ -1,0 +1,68 @@
+Here is the QA analysis of the provided requirement.
+
+---
+
+### 1. Requirement Explanation (Simple Language)
+This feature allows logged-in (registered) users to build and adjust an order by adding products and changing quantities in their cart. Once ready, they can start the payment/checkout process, provided they have at least one item in their cart. If the cart is empty, checkout must be blocked.
+
+---
+
+### 2. Main Functionalities
+1. **Add to Cart:** Ability for registered users to add items to their shopping cart.
+2. **Update Cart Quantities:** Ability to change the number of items for a product already in the cart.
+3. **Checkout Initiation:** Ability to start the checkout process.
+4. **Empty Cart Validation:** System logic that prevents starting checkout when no items are in the cart.
+
+---
+
+### 3. Acceptance Criteria
+
+#### **Confirmed Requirements (Directly from text)**
+* **AC1: Add Product (Registered User)**
+  * **Given** a registered user is logged in,
+  * **When** they add a product to their shopping cart,
+  * **Then** the item should be added to the cart.
+* **AC2: Update Quantity**
+  * **Given** a registered user has a product in their cart,
+  * **When** they update the quantity of that product,
+  * **Then** the cart should reflect the updated quantity.
+* **AC3: Valid Checkout**
+  * **Given** a registered user has one or more products in their cart,
+  * **When** they attempt to proceed to checkout,
+  * **Then** the system should allow them to proceed to the checkout page/process.
+* **AC4: Block Empty Cart Checkout**
+  * **Given** a registered user has zero items in their cart,
+  * **When** they attempt to proceed to checkout,
+  * **Then** the system must prevent them from proceeding to checkout.
+
+#### **Assumptions (Derived for testing context, requires PO confirmation)**
+* *Assumption 1:* Unregistered (guest) users are either prompted to log in before adding items/checking out, or this feature specifically targets logged-in users only.
+* *Assumption 2:* "Empty cart" means total item count equals zero.
+
+---
+
+### 4. Missing Information
+* **Guest User Behavior:** How should the application behave for unregistered/guest users attempting these actions?
+* **Quantity Limits:** Are there minimum (e.g., 1) or maximum (e.g., stock availability or hard caps like 99) quantity limits per product?
+* **Zero Quantity Handling:** Does updating a product quantity to `0` automatically remove the item from the cart? Is there an explicit "Remove" feature?
+* **Cart Persistence:** Does the cart persist across user sessions/logouts?
+* **Stock Validation:** What happens if a product added to the cart becomes out of stock before checkout?
+
+---
+
+### 5. Ambiguous Statements
+* **"Users should not be allowed to checkout..."** 
+  * *Ambiguity:* How is this restriction enforced visually/functionally? Is the checkout button disabled, hidden, or active but triggering an error message when clicked?
+* **"Update product quantities"** 
+  * *Ambiguity:* Does "update" apply to both incremental changes (+/- buttons) and manual text input? 
+* **"Proceed to checkout"** 
+  * *Ambiguity:* What exact action defines "proceeding to checkout" (e.g., clicking a button, redirecting to a page)?
+
+---
+
+### 6. Clarification Questions for Product Owner / BA
+1. **Cart State & UI:** Should the "Checkout" button be visually disabled/hidden when the cart is empty, or should it display an error message (e.g., *"Your cart is empty"*) upon being clicked?
+2. **Guest Users:** Are guest users completely restricted from using the cart, or will they be prompted to register/log in when clicking "Checkout"?
+3. **Removing Items:** Does setting an item's quantity to `0` remove it from the cart, or will a separate "Delete/Remove" button be provided?
+4. **Limits & Inventory:** What are the rules for updating quantities against available inventory (e.g., what happens if a user requests 50 units, but only 5 are in stock)?
+5. **Persistence:** Should cart items remain saved if a registered user logs out and logs back in later on a different device?

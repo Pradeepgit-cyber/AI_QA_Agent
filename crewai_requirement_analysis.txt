@@ -1,0 +1,80 @@
+# QA Requirement Analysis Report
+
+**Analyzed Requirement Text:**
+> *"An e-commerce application should allow registered users to add products to their shopping cart, update product quantities and proceed to checkout. Users should not be allowed to checkout if their"* *(Note: Text is incomplete/truncated at the end)*
+
+---
+
+### 1. Simple Requirement Explanation
+The provided requirement specifies core shopping cart and checkout interactions for registered users within an e-commerce application. It allows registered users to perform three primary actions:
+* Add products to a digital shopping cart.
+* Modify the quantity of items already present in the cart.
+* Initiate the checkout process.
+
+Additionally, the requirement intends to specify a negative validation rule that blocks checkout under a certain condition; however, the requirement statement is cut off abruptly before defining this restriction.
+
+---
+
+### 2. Main Functionalities
+
+| ID | Functionality | Description |
+| :--- | :--- | :--- |
+| **F-01** | Add Product to Cart | Allows registered users to select items and place them into their shopping cart. |
+| **F-02** | Update Product Quantity | Allows registered users to increase or decrease the quantity of products currently in their cart. |
+| **F-03** | Proceed to Checkout | Enables registered users to transition from the cart view to the checkout workflow. |
+| **F-04** | Checkout Restriction Validation | A validation mechanism intended to block users from entering checkout when a specific condition is met *(Condition incomplete in text)*. |
+
+---
+
+### 3. Acceptance Criteria
+
+> **Note:** The following acceptance criteria are derived strictly from the explicit details provided in the text. No unstated rules have been assumed.
+
+#### **Scenario 1: Registered user adds a product to the cart**
+* **Given** a registered user is logged into the e-commerce application,
+* **When** the user selects an available product to add to their shopping cart,
+* **Then** the system should successfully add the product to the user's shopping cart.
+
+#### **Scenario 2: Registered user updates product quantity in the cart**
+* **Given** a registered user has one or more products in their shopping cart,
+* **When** the user changes the quantity of a specific product in the cart,
+* **Then** the system should update and display the modified quantity for that product.
+
+#### **Scenario 3: Registered user proceeds to checkout**
+* **Given** a registered user has items in their shopping cart,
+* **When** the user clicks the "Proceed to Checkout" option and no blocking conditions are triggered,
+* **Then** the system should navigate the user to the checkout page.
+
+#### **Scenario 4: Checkout blocked due to restriction**
+* **Given** a registered user is on the cart page,
+* **When** the user attempts to proceed to checkout and *[UNSPECIFIED CONDITION]* is met,
+* **Then** the system should prevent the user from entering the checkout process and display an appropriate error message.
+
+---
+
+### 4. Missing Information
+
+1. **Truncated Business Rule (Critical):** The requirement ends mid-sentence (`"Users should not be allowed to checkout if their"`). The complete condition preventing checkout (e.g., cart is empty, cart total is zero, address is missing, items are out of stock) is entirely missing.
+2. **Guest User Scope:** There is no statement regarding whether non-registered (guest) users are allowed to browse, add products to a cart, or check out.
+3. **Quantity Boundaries:** Minimum and maximum allowed quantities per item or total cart items are not specified.
+4. **Zero / Negative Quantity Behavior:** It is not specified whether setting a product quantity to `0` removes the item from the cart, or if negative values are rejected.
+5. **Inventory/Stock Constraints:** No rules are defined for how the system handles items that are out of stock or limited in availability during cart addition or checkout.
+6. **Cart Persistence:** No information on whether cart contents persist across user sessions or device changes.
+
+---
+
+### 5. Ambiguities
+
+1. **"Registered users":** Does a registered user need to be explicitly *logged in* before adding items to the cart, or can an unauthenticated user add items and be prompted to log in at checkout?
+2. **"Update product quantities":** Does "update" apply to both incremental buttons (+/-) and direct manual text input?
+3. **Incomplete Sentence:** The fragment `"if their"` creates complete ambiguity regarding whether the restriction applies to the user's profile, cart total, item stock, account status, or shipping location.
+
+---
+
+### 6. Clarification Questions
+
+1. **Rule Completion:** How should the incomplete requirement end? *(e.g., "Users should not be allowed to checkout if their [cart is empty / items are out of stock / profile is incomplete / total is below minimum order value]?")*
+2. **Authentication Flow:** Are unregistered/guest users permitted to add items to the cart, or must user registration/login occur prior to adding products?
+3. **Quantity Validation:** What are the minimum and maximum quantity limits for an item in the cart? What happens if a user inputs `0` or a non-numeric/negative character?
+4. **Stock Handling:** How should the cart and checkout behave if a product in the cart becomes out of stock or has insufficient inventory before checkout is completed?
+5. **Session Handling:** Should the cart items for a registered user be saved automatically to their account profile so that items persist across different devices and sessions?

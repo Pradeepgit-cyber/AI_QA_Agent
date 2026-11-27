@@ -7,178 +7,180 @@ from google import genai
 from google.genai import errors, types
 
 
-# --------------------------------------------------
-# STEP 1: Load API key from .env file
-# --------------------------------------------------
+def generate_test_cases(requirement):
 
-load_dotenv()
+    # STEP 1: Validate requirement
 
-api_key = os.getenv("GEMINI_API_KEY")
+    requirement = requirement.strip()
 
-if not api_key:
-    print("Error: GEMINI_API_KEY not found in .env file.")
-    exit()
+    if not requirement:
+        raise ValueError("Requirement cannot be empty.")
 
+    # STEP 2: Load API key
 
-# --------------------------------------------------
-# STEP 2: Create Gemini client
-# --------------------------------------------------
+    load_dotenv()
 
-client = genai.Client(
-    api_key=api_key,
-    http_options=types.HttpOptions(timeout=120000)
-)
+    api_key = os.getenv("GEMINI_API_KEY")
 
+    if not api_key:
+        raise ValueError("GEMINI_API_KEY not found in .env file.")
 
-# --------------------------------------------------
-# STEP 3: Get software requirement from user
-# --------------------------------------------------
+    # STEP 3: Create Gemini client
 
-print("\nAI QA Agent - Test Design Agent")
+    client = genai.Client(
+        api_key=api_key,
+        http_options=types.HttpOptions(timeout=120000)
+    )
 
-requirement = input("\nEnter your software requirement: ").strip()
+    try:
 
-if not requirement:
-    print("Error: Requirement cannot be empty.")
-    client.close()
-    exit()
+        # STEP 4: Create prompt
 
+        prompt = f"""
+        You are an experienced Senior QA Engineer.
 
-# --------------------------------------------------
-# STEP 4: Create prompt for Test Design Agent
-# --------------------------------------------------
+        Your task is to design detailed software test cases
+        based on the following software requirement.
 
-prompt = f"""
-You are an experienced Senior QA Engineer.
+        SOFTWARE REQUIREMENT:
+        {requirement}
 
-Your task is to design detailed software test cases
-based on the following software requirement.
+        Generate comprehensive test cases covering:
 
-SOFTWARE REQUIREMENT:
-{requirement}
+        1. Positive test scenarios
+        2. Negative test scenarios
+        3. Boundary test scenarios
+        4. Functional test scenarios
+        5. Validation scenarios
 
-Generate comprehensive test cases covering:
+        For each test case, provide:
 
-1. Positive test scenarios
-2. Negative test scenarios
-3. Boundary test scenarios
-4. Functional test scenarios
-5. Validation scenarios
+        - Test Case ID
+        - Requirement ID (use REQ-001 if no ID is provided)
+        - Test Scenario
+        - Preconditions
+        - Test Steps
+        - Test Data
+        - Expected Result
+        - Priority (High, Medium, Low)
+        - Test Type (Positive, Negative, Boundary)
 
-For each test case, provide:
+        Important instructions:
 
-- Test Case ID
-- Requirement ID (use REQ-001 if no ID is provided)
-- Test Scenario
-- Preconditions
-- Test Steps
-- Test Data
-- Expected Result
-- Priority (High, Medium, Low)
-- Test Type (Positive, Negative, Boundary)
+        - Generate practical and executable test cases.
+        - Cover all important functionalities.
+        - Include negative and boundary conditions.
+        - Avoid duplicate test cases.
+        - Do not invent missing business rules.
+        - If information is missing, mention it as an assumption
+          or clarification required.
+        - Write test steps in simple, clear language.
 
-Important instructions:
+        Present the output in a structured and readable format.
+        """
 
-- Generate practical and executable test cases.
-- Cover all important functionalities.
-- Include negative and boundary conditions.
-- Avoid duplicate test cases.
-- Do not invent missing business rules.
-- If information is missing, mention it as an assumption
-  or clarification required.
-- Write test steps in simple, clear language.
+        # STEP 5: Model selection
 
-Present the output in a structured and readable format.
-"""
+        models = [
+            "gemini-3.8-flash",
+            "gemini-3.6-flash"
+        ]
 
+        generated_successfully = False
+        test_cases = None
 
-# --------------------------------------------------
-# STEP 5: Generate test cases using Gemini
-# --------------------------------------------------
+        # STEP 6: Generate test cases
 
-models = [
-    "gemini-3.8-flash",
-    "gemini-3.6-flash"
-]
+        print("\nGenerating test cases using Gemini...")
 
-generated_successfully = False
+        for model in models:
 
-try:
+            print(f"\nTrying model: {model}")
 
-    print("\nGenerating test cases using Gemini...")
+            for attempt in range(3):
 
-    for model in models:
+                try:
 
-        print(f"\nTrying model: {model}")
+                    response = client.models.generate_content(
+                        model=model,
+                        contents=prompt
+                    )
 
-        for attempt in range(3):
+                    if response.text and response.text.strip():
 
-            try:
-
-                response = client.models.generate_content(
-                    model=model,
-                    contents=prompt
-                )
-
-                if response.text and response.text.strip():
-
-                    print("\n" + "=" * 60)
-                    print("GENERATED TEST CASES")
-                    print("=" * 60)
-
-                    print(response.text)
-
-                    generated_successfully = True
-                    break
-
-                else:
-                    print("Gemini returned an empty response.")
-
-            except errors.APIError as e:
-
-                print(f"Attempt {attempt + 1} failed.")
-                print(f"API Error Code: {e.code}")
-                print(f"Error Details: {e}")
-
-                if e.code in (429, 500, 503, 504):
-
-                    if attempt < 2:
-
-                        wait_time = (attempt + 1) * 5
-
-                        print(
-                            f"Retrying after {wait_time} seconds..."
-                        )
-
-                        time.sleep(wait_time)
+                        test_cases = response.text
+                        generated_successfully = True
+                        break
 
                     else:
+                        print("Gemini returned an empty response.")
 
-                        print(
-                            f"All attempts failed for {model}."
-                        )
+                except errors.APIError as e:
 
-                else:
-                    raise
+                    print(f"Attempt {attempt + 1} failed.")
+                    print(f"API Error Code: {e.code}")
+                    print(f"Error Details: {e}")
 
-        if generated_successfully:
-            break
+                    if e.code in (429, 500, 503, 504):
 
-    if not generated_successfully:
+                        if attempt < 2:
 
-        print("\nUnable to generate test cases.")
-        print("Please try again later.")
+                            wait_time = (attempt + 1) * 5
 
-except Exception as e:
+                            print(
+                                f"Retrying after {wait_time} seconds..."
+                            )
 
-    print(f"\nUnexpected error: {e}")
+                            time.sleep(wait_time)
 
-finally:
+                        else:
 
-    # --------------------------------------------------
-    # STEP 6: Close Gemini client
-    # --------------------------------------------------
+                            print(
+                                f"All attempts failed for {model}."
+                            )
 
-    client.close()
+                    else:
+                        raise
+
+            if generated_successfully:
+                break
+
+        # STEP 7: Return generated test cases
+
+        if not generated_successfully:
+            raise RuntimeError("Unable to generate test cases.")
+
+        return test_cases
+
+    finally:
+
+        # STEP 8: Close Gemini client
+
+        client.close()
+
+
+# Run independently when this file is executed directly
+
+if __name__ == "__main__":
+
+    try:
+
+        print("\nAI QA Agent - Test Design Agent")
+
+        requirement = input(
+            "\nEnter your software requirement: "
+        ).strip()
+
+        result = generate_test_cases(requirement)
+
+        print("\n" + "=" * 60)
+        print("GENERATED TEST CASES")
+        print("=" * 60)
+
+        print(result)
+
+    except Exception as e:
+
+        print(f"\nUnexpected error: {e}")
 
     print("\nTest Design Agent execution completed.")
