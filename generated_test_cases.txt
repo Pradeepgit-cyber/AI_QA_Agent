@@ -1,0 +1,254 @@
+
+### Detailed Test Cases
+
+#### Test Case ID: TC_CART_001
+- **Requirement ID:** REQ-001
+- **Test Scenario:** Verify a registered user can add a single product to the shopping cart.
+- **Preconditions:**
+  1. User is registered and logged into the application.
+  2. At least one product is available and in-stock.
+- **Test Steps:**
+  1. Navigate to the Product Details page of an in-stock product (e.g., "Wireless Headphones").
+  2. Click the "Add to Cart" button.
+  3. Navigate to the Shopping Cart page.
+- **Test Data:**
+  - Product Name: Wireless Headphones
+  - Product Quantity: 1
+- **Expected Result:**
+  - The product is added to the cart successfully.
+  - Cart counter updates to reflect 1 item.
+  - The Shopping Cart page displays the item name, image, price, and total correctly.
+- **Priority:** High
+- **Test Type:** Positive
+
+---
+
+#### Test Case ID: TC_CART_002
+- **Requirement ID:** REQ-001
+- **Test Scenario:** Verify updating product quantity to a valid higher value recalculates the cart total.
+- **Preconditions:**
+  1. User is logged in.
+  2. User has 1 unit of "Wireless Headphones" (Unit Price: $50) in the cart.
+  3. Product has at least 5 units in stock.
+- **Test Steps:**
+  1. Open the Shopping Cart page.
+  2. Locate the quantity field for "Wireless Headphones".
+  3. Change the quantity from `1` to `3`.
+  4. Click the "Update Cart" button (or allow auto-update).
+- **Test Data:**
+  - Initial Quantity: 1
+  - New Quantity: 3
+  - Unit Price: $50.00
+- **Expected Result:**
+  - Item quantity updates to `3`.
+  - Item total updates to `$150.00`.
+  - Cart grand total updates accordingly without errors.
+- **Priority:** High
+- **Test Type:** Positive
+
+---
+
+#### Test Case ID: TC_CART_003
+- **Requirement ID:** REQ-001
+- **Test Scenario:** Verify behavior when reducing product quantity to the minimum boundary value (1).
+- **Preconditions:**
+  1. User is logged in.
+  2. User has 2 units of an item in the cart.
+- **Test Steps:**
+  1. Open the Shopping Cart page.
+  2. Change the product quantity from `2` to `1`.
+  3. Click "Update Cart".
+- **Test Data:**
+  - Quantity: 1
+- **Expected Result:**
+  - Item quantity is updated to `1`.
+  - Item total updates to reflect 1 unit price.
+  - Item remains in the shopping cart.
+- **Priority:** Medium
+- **Test Type:** Boundary
+
+---
+
+#### Test Case ID: TC_CART_004
+- **Requirement ID:** REQ-001
+- **Test Scenario:** Verify changing item quantity to `0` removes the item or prompts confirmation.
+- **Preconditions:**
+  1. User is logged in.
+  2. User has 1 product in the shopping cart.
+- **Test Steps:**
+  1. Open the Shopping Cart page.
+  2. Update quantity field to `0`.
+  3. Click "Update Cart".
+- **Test Data:**
+  - Quantity: 0
+- **Expected Result:**
+  - System prompts confirmation to remove the item OR automatically removes the item from the cart.
+  - Cart counter decreases accordingly.
+  - If cart is now empty, an "Empty Cart" message is displayed.
+- **Priority:** Medium
+- **Test Type:** Boundary
+
+---
+
+#### Test Case ID: TC_CART_005
+- **Requirement ID:** REQ-001
+- **Test Scenario:** Verify user cannot update item quantity to exceed available stock.
+- **Preconditions:**
+  1. User is logged in.
+  2. Product "Smart Watch" has available stock = 10 units.
+  3. Product is in the user's cart (Quantity = 1).
+- **Test Steps:**
+  1. Open the Shopping Cart page.
+  2. Change quantity to `11` (Stock Limit + 1).
+  3. Click "Update Cart".
+- **Test Data:**
+  - Product Stock: 10
+  - Entered Quantity: 11
+- **Expected Result:**
+  - System rejects the update.
+  - Validation error message displayed: *"Quantity requested exceeds available stock (Max available: 10)."*
+  - Quantity reverts to previous valid value or caps at max available stock (10).
+- **Priority:** High
+- **Test Type:** Boundary
+
+---
+
+#### Test Case ID: TC_CART_006
+- **Requirement ID:** REQ-001
+- **Test Scenario:** Verify setting product quantity to available stock limit (Maximum Boundary).
+- **Preconditions:**
+  1. User is logged in.
+  2. Product "Smart Watch" has available stock = 10 units.
+  3. Product is in the cart.
+- **Test Steps:**
+  1. Open the Shopping Cart page.
+  2. Change quantity to `10` (Exact Stock Limit).
+  3. Click "Update Cart".
+- **Test Data:**
+  - Product Stock: 10
+  - Entered Quantity: 10
+- **Expected Result:**
+  - Update succeeds.
+  - Cart total recalculates for 10 units.
+  - No error messages are shown.
+- **Priority:** Medium
+- **Test Type:** Boundary
+
+---
+
+#### Test Case ID: TC_CART_007
+- **Requirement ID:** REQ-001
+- **Test Scenario:** Verify negative values are not allowed in product quantity input.
+- **Preconditions:**
+  1. User is logged in with 1 item in the cart.
+- **Test Steps:**
+  1. Open the Shopping Cart page.
+  2. Input `-5` in the quantity field.
+  3. Click "Update Cart".
+- **Test Data:**
+  - Quantity: -5
+- **Expected Result:**
+  - System prevents submission or displays validation error: *"Please enter a valid positive quantity."*
+  - Cart value does not update to negative totals.
+- **Priority:** High
+- **Test Type:** Negative
+
+---
+
+#### Test Case ID: TC_CART_008
+- **Requirement ID:** REQ-001
+- **Test Scenario:** Verify non-numeric input is handled gracefully in quantity field.
+- **Preconditions:**
+  1. User is logged in with 1 item in the cart.
+- **Test Steps:**
+  1. Open the Shopping Cart page.
+  2. Enter special characters/letters `abc@#` into the quantity field.
+  3. Click "Update Cart".
+- **Test Data:**
+  - Quantity: `abc@#`
+- **Expected Result:**
+  - Field rejects non-numeric input automatically OR displays error: *"Please enter a valid numeric quantity."*
+  - Cart state remains unchanged.
+- **Priority:** Low
+- **Test Type:** Validation
+
+---
+
+#### Test Case ID: TC_CART_009
+- **Requirement ID:** REQ-001
+- **Test Scenario:** Verify registered user with valid items in cart can proceed to checkout successfully.
+- **Preconditions:**
+  1. User is logged in.
+  2. Cart contains at least 1 valid, in-stock item.
+- **Test Steps:**
+  1. Open the Shopping Cart page.
+  2. Review cart items.
+  3. Click the "Proceed to Checkout" button.
+- **Test Data:**
+  - Cart Contents: 1x "Wireless Headphones" ($50.00)
+- **Expected Result:**
+  - User is redirected to the Checkout page (Shipping/Payment section).
+  - Selected cart items and total carry over correctly to checkout summary.
+- **Priority:** High
+- **Test Type:** Positive
+
+---
+
+#### Test Case ID: TC_CART_010
+- **Requirement ID:** REQ-001
+- **Test Scenario:** Verify user cannot proceed to checkout with an empty cart.
+- **Preconditions:**
+  1. User is logged in.
+  2. Shopping cart contains `0` items.
+- **Test Steps:**
+  1. Navigate directly to the Shopping Cart page URL or click Cart icon.
+  2. Observe state of "Proceed to Checkout" button.
+  3. If button is active, attempt to click "Proceed to Checkout".
+- **Test Data:**
+  - Cart: Empty
+- **Expected Result:**
+  - "Proceed to Checkout" button is either disabled or missing.
+  - If clicked, user is blocked with message: *"Your shopping cart is empty. Please add items before checking out."*
+  - User is not redirected to the checkout flow.
+- **Priority:** High
+- **Test Type:** Negative
+
+---
+
+#### Test Case ID: TC_CART_011
+- **Requirement ID:** REQ-001
+- **Test Scenario:** Verify user cannot proceed to checkout if an item in the cart becomes out-of-stock.
+- **Preconditions:**
+  1. User is logged in with product "Laptop Bag" in cart (Qty: 1).
+  2. Admin/System changes "Laptop Bag" stock to `0` (Out of Stock) while user is in cart session.
+- **Test Steps:**
+  1. View Shopping Cart page containing "Laptop Bag".
+  2. Click "Proceed to Checkout".
+- **Test Data:**
+  - Product: Laptop Bag
+  - Inventory Stock: 0
+- **Expected Result:**
+  - Checkout is blocked.
+  - Error banner shown: *"One or more items in your cart are currently out of stock. Please remove them to continue."*
+  - Out-of-stock item is visually highlighted in the cart.
+- **Priority:** High
+- **Test Type:** Negative
+
+---
+
+#### Test Case ID: TC_CART_012
+- **Requirement ID:** REQ-001
+- **Test Scenario:** Verify unregistered (guest) user attempting to proceed to checkout is prompted to log in/register.
+- **Preconditions:**
+  1. User is NOT logged in (Guest).
+  2. User adds an item to cart.
+- **Test Steps:**
+  1. Open Shopping Cart page as guest.
+  2. Click "Proceed to Checkout".
+- **Test Data:**
+  - Session: Guest / Unauthenticated
+- **Expected Result:**
+  - User is redirected to Login / Registration page (or Guest Checkout option if supported by business rules).
+  - Message shown: *"Please log in or register to proceed to checkout."*
+- **Priority:** High
+- **Test Type:** Functional / Negative

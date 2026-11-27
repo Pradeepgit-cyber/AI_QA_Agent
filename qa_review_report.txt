@@ -1,0 +1,98 @@
+# QA TEST REVIEW REPORT
+
+**Reviewer:** Senior QA Engineer / Test Reviewer Agent  
+**Date:** October 24, 2023  
+**Artifact Reviewed:** Test Suite for Requirement `REQ-001` (Shopping Cart & Checkout)  
+**Total Test Cases Reviewed:** 12 (`TC_CART_001` to `TC_CART_012`)  
+
+---
+
+### 1. Overall Review Summary
+The generated test suite demonstrates strong test design techniques, particularly around **Boundary Value Analysis (BVA)** and **Equivalence Partitioning (EP)** for product quantity updates. The structure of the test cases is clean and standard.
+
+However, the suite suffers from two major QA issues:
+1. **Non-deterministic Expected Results:** Several test cases use branching logic ("OR"), making them untestable in automated or strict manual execution.
+2. **Unsupported Business Assumptions:** Several test cases introduce implicit business rules regarding inventory management, stock validation, and guest checkout that are not present in the provided requirement statement.
+
+---
+
+### 2. Requirement Coverage
+
+**Requirement Text Breakdown:**
+- **R1:** Allow registered users to add products to their shopping cart.
+- **R2:** Allow registered users to update product quantities.
+- **R3:** Allow registered users to proceed to checkout.
+- **R4:** Prevent users from checking out if their shopping cart is empty.
+
+| Requirement Feature | Test Case Mapping | Coverage Status | Notes |
+| :--- | :--- | :--- | :--- |
+| **Add Product to Cart** | `TC_CART_001` | **Partial** | Only single product addition is tested. |
+| **Update Product Quantities** | `TC_CART_002`, `TC_CART_003`, `TC_CART_004`, `TC_CART_005`, `TC_CART_006`, `TC_CART_007`, `TC_CART_008` | **Complete** | Excellent coverage (positive, negative, boundary). |
+| **Proceed to Checkout** | `TC_CART_009` | **Complete** | Standard positive flow covered. |
+| **Block Empty Cart Checkout** | `TC_CART_010` | **Complete** | Direct negative condition covered. |
+
+---
+
+### 3. Duplicate Test Cases
+
+There are **no exact duplicates**, but there is structural redundancy:
+* **`TC_CART_002` vs. `TC_CART_003`:** Both test valid quantity updates (`1 -> 3` and `2 -> 1`). While `TC_CART_003` targets the lower boundary of `1`, both evaluate basic recalculation logic. They can remain distinct, but `TC_CART_003` should focus explicitly on boundary verification rather than general cart recalculation.
+
+---
+
+### 4. Missing Test Scenarios
+
+The following critical scenarios are absent from the suite:
+
+1. **Adding Multiple Distinct Products:** Verify adding two or more *different* products to the cart updates the total cart count and grand total correctly.
+2. **Adding an Already Existing Product Again:** Verify adding a product that is already in the cart increments the existing quantity instead of duplicating the cart line item.
+3. **Explicit Item Removal:** Verify deleting an item directly via a "Remove" / "Trash" button (independent of setting quantity to `0`).
+4. **Cart State Persistence:** Verify that the cart items persist after a registered user logs out and logs back in.
+
+---
+
+### 5. Incorrect or Unsupported Assumptions
+
+The provided requirement text is minimal. The test generator made assumptions about features not explicitly defined in `REQ-001`:
+
+* **Inventory & Stock Management (`TC_CART_005`, `TC_CART_006`, `TC_CART_011`):**
+  * *Issue:* The requirement says nothing about stock limits, out-of-stock errors, or inventory verification at checkout.
+  * *QA Note:* While standard in e-commerce, these test cases assume specific inventory rules (e.g., error messages, capping quantity, blocking checkout) that must be verified against actual system specifications before inclusion.
+* **Guest User Behavior (`TC_CART_012`):**
+  * *Issue:* The requirement specifically states *"An e-commerce application should allow **registered users**..."* It does not define guest user behavior or guest checkout redirection.
+  * *QA Note:* Testing unauthenticated/guest users is out-of-scope for `REQ-001` unless specified in a separate guest requirement.
+
+---
+
+### 6. Expected Result Review
+
+Test cases must be **deterministic** (pass/fail must be clear and absolute). Several test cases contain ambiguous expected results using "OR" conditions:
+
+* **`TC_CART_004` Expected Result:** *"System prompts confirmation... OR automatically removes the item..."*
+  * *Fix:* Clarify the exact UX requirement. It must be either a prompt OR automatic removal—not both.
+* **`TC_CART_005` Expected Result:** *"Quantity reverts to previous valid value OR caps at max available stock..."*
+  * *Fix:* Define the exact system behavior upon exceeding stock limit.
+* **`TC_CART_008` Expected Result:** *"Field rejects non-numeric input automatically OR displays error..."*
+  * *Fix:* Specify whether frontend masking/prevention is expected or backend error validation.
+* **`TC_CART_012` Expected Result:** *"...or Guest Checkout option if supported..."*
+  * *Fix:* Confirm if Guest Checkout is supported in business specs.
+
+---
+
+### 7. Improvement Recommendations
+
+1. **Remove Ambiguity from Expected Results:** Update `TC_CART_004`, `TC_CART_005`, `TC_CART_008`, and `TC_CART_012` to state a single, deterministic expected outcome once UI/UX rules are finalized.
+2. **Flag Assumptions as Blocked/Pending:** Move inventory-related test cases (`TC_CART_005`, `TC_CART_006`, `TC_CART_011`) into a "Pending Specification" state until inventory requirements are linked.
+3. **Add Missing Scenarios:** Draft test cases for:
+   - Adding multiple distinct products.
+   - Adding a duplicate product from the product page.
+   - Removing an item using the explicit remove action.
+4. **Out-of-Scope Adjustment:** Update or remove `TC_CART_012` (Guest Checkout) unless a guest workflow requirement is formally added.
+
+---
+
+### 8. Final Review Status
+
+**STATUS: REVISION REQUIRED**
+
+* **Reason:** The suite has strong boundary logic for quantity fields, but requires deterministic Expected Results (removing "OR" statements) and formal clarification on inventory and guest user scope.
