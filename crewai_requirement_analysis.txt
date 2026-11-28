@@ -1,80 +1,107 @@
 # QA Requirement Analysis Report
 
-**Analyzed Requirement Text:**
-> *"An e-commerce application should allow registered users to add products to their shopping cart, update product quantities and proceed to checkout. Users should not be allowed to checkout if their"* *(Note: Text is incomplete/truncated at the end)*
+**Document Reference:** QA-RAR-REQ-001  
+**Target Feature:** Shopping Cart & Checkout Initiation  
+**Analyst:** Senior QA Requirement Analyst  
 
 ---
 
-### 1. Simple Requirement Explanation
-The provided requirement specifies core shopping cart and checkout interactions for registered users within an e-commerce application. It allows registered users to perform three primary actions:
-* Add products to a digital shopping cart.
-* Modify the quantity of items already present in the cart.
-* Initiate the checkout process.
+## 1. Simple Requirement Explanation
 
-Additionally, the requirement intends to specify a negative validation rule that blocks checkout under a certain condition; however, the requirement statement is cut off abruptly before defining this restriction.
+This requirement specifies that the application must enable signed-in/registered customers to place items into a virtual shopping cart, adjust the number of items they wish to purchase, and begin the purchase process (checkout). Additionally, the system must enforce a validation rule that prevents any user from proceeding to checkout if their shopping cart contains zero items.
 
 ---
 
-### 2. Main Functionalities
+## 2. Main Functionalities
 
-| ID | Functionality | Description |
-| :--- | :--- | :--- |
-| **F-01** | Add Product to Cart | Allows registered users to select items and place them into their shopping cart. |
-| **F-02** | Update Product Quantity | Allows registered users to increase or decrease the quantity of products currently in their cart. |
-| **F-03** | Proceed to Checkout | Enables registered users to transition from the cart view to the checkout workflow. |
-| **F-04** | Checkout Restriction Validation | A validation mechanism intended to block users from entering checkout when a specific condition is met *(Condition incomplete in text)*. |
+1. **User Authorization Check:** Restricting the core shopping cart and checkout actions defined in the requirement to registered users.
+2. **Add to Cart:** Mechanism allowing registered users to select and place products into their shopping cart.
+3. **Quantity Management:** Mechanism allowing registered users to modify the quantity of products currently residing in their cart.
+4. **Checkout Initiation:** Mechanism allowing registered users with valid carts to proceed to the checkout phase.
+5. **Empty Cart Validation Guard:** System enforcement preventing checkout initiation when the cart contains no items.
 
 ---
 
-### 3. Acceptance Criteria
+## 3. Acceptance Criteria
 
-> **Note:** The following acceptance criteria are derived strictly from the explicit details provided in the text. No unstated rules have been assumed.
+> **Note on Rule Compliance:** The following acceptance criteria are derived strictly from stated facts. No unverified business rules (such as default quantities, timeouts, or specific error texts) have been invented.
 
-#### **Scenario 1: Registered user adds a product to the cart**
-* **Given** a registered user is logged into the e-commerce application,
-* **When** the user selects an available product to add to their shopping cart,
-* **Then** the system should successfully add the product to the user's shopping cart.
+### AC 1: Add Product to Cart (Registered User)
+* **Given** a user is logged in as a registered user,
+* **When** the user performs the action to add an available product to the shopping cart,
+* **Then** the product is added to the user's shopping cart.
 
-#### **Scenario 2: Registered user updates product quantity in the cart**
+### AC 2: Update Product Quantity in Cart (Registered User)
+* **Given** a registered user has at least one product in their shopping cart,
+* **When** the user changes the quantity of that product,
+* **Then** the quantity of that specific product in the cart is updated to the newly selected value.
+
+### AC 3: Proceed to Checkout with Items in Cart
 * **Given** a registered user has one or more products in their shopping cart,
-* **When** the user changes the quantity of a specific product in the cart,
-* **Then** the system should update and display the modified quantity for that product.
+* **When** the user attempts to proceed to checkout,
+* **Then** the system allows the user to transition to the checkout process.
 
-#### **Scenario 3: Registered user proceeds to checkout**
-* **Given** a registered user has items in their shopping cart,
-* **When** the user clicks the "Proceed to Checkout" option and no blocking conditions are triggered,
-* **Then** the system should navigate the user to the checkout page.
-
-#### **Scenario 4: Checkout blocked due to restriction**
-* **Given** a registered user is on the cart page,
-* **When** the user attempts to proceed to checkout and *[UNSPECIFIED CONDITION]* is met,
-* **Then** the system should prevent the user from entering the checkout process and display an appropriate error message.
+### AC 4: Prevent Checkout with Empty Cart
+* **Given** a registered user has zero products in their shopping cart,
+* **When** the user attempts to proceed to checkout,
+* **Then** the system prevents the user from proceeding to the checkout process.
 
 ---
 
-### 4. Missing Information
+## 4. Missing Information
 
-1. **Truncated Business Rule (Critical):** The requirement ends mid-sentence (`"Users should not be allowed to checkout if their"`). The complete condition preventing checkout (e.g., cart is empty, cart total is zero, address is missing, items are out of stock) is entirely missing.
-2. **Guest User Scope:** There is no statement regarding whether non-registered (guest) users are allowed to browse, add products to a cart, or check out.
-3. **Quantity Boundaries:** Minimum and maximum allowed quantities per item or total cart items are not specified.
-4. **Zero / Negative Quantity Behavior:** It is not specified whether setting a product quantity to `0` removes the item from the cart, or if negative values are rejected.
-5. **Inventory/Stock Constraints:** No rules are defined for how the system handles items that are out of stock or limited in availability during cart addition or checkout.
-6. **Cart Persistence:** No information on whether cart contents persist across user sessions or device changes.
+The requirement statement is high-level and omits several critical functional and non-functional specifications:
+
+1. **Guest / Unregistered User Flow:**
+   * It is not stated whether unregistered/guest users can view products, add products to a cart, or if the entire cart functionality is strictly hidden/blocked until login.
+2. **Item Removal Logic:**
+   * There is no explicit requirement for an "Item Delete/Remove" action, nor is it stated whether updating a quantity to zero (`0`) acts as a deletion or produces a validation error.
+3. **Quantity Boundaries and Increments:**
+   * Minimum permitted quantity (e.g., `1` vs `0`).
+   * Maximum permitted purchase limit per product or per cart.
+   * Accepted input data types (e.g., whole integers only vs. decimals for weighed goods).
+4. **Inventory & Stock Constraints:**
+   * Behavior when a user attempts to add or update quantity beyond available stock levels.
+   * Handling of items that become out-of-stock while sitting in the cart.
+5. **Cart Persistence:**
+   * Session duration and behavior: Does the cart persist across devices, across browser restarts, or upon logging out and back in?
+6. **Empty Cart User Experience:**
+   * It is not specified how the system blocks checkout: Is the "Checkout" button disabled/hidden, or is it clickable and displays an inline validation message/toast notification?
+7. **Pricing and Calculations:**
+   * Rules governing real-time price updates (subtotals, taxes, shipping) when quantities are altered are completely omitted.
 
 ---
 
-### 5. Ambiguities
+## 5. Ambiguities
 
-1. **"Registered users":** Does a registered user need to be explicitly *logged in* before adding items to the cart, or can an unauthenticated user add items and be prompted to log in at checkout?
-2. **"Update product quantities":** Does "update" apply to both incremental buttons (+/-) and direct manual text input?
-3. **Incomplete Sentence:** The fragment `"if their"` creates complete ambiguity regarding whether the restriction applies to the user's profile, cart total, item stock, account status, or shipping location.
+| Ambiguous Statement / Element | Source of Ambiguity | Risk / Impact on QA |
+| :--- | :--- | :--- |
+| **"Registered users"** | Does this require an active authenticated session (logged-in), or does it refer to users who simply have an account created in the database? | If a registered user is not logged in, should they be prompted to log in at "Add to Cart" or at "Checkout"? |
+| **"Update product quantities"** | The method and permitted values for updates are undefined (e.g., dropdown, free-text field, `+/-` buttons). | Inability to define boundary tests for negative numbers, zero, non-numeric characters, or excessive integers. |
+| **"Proceed to checkout"** | The boundary separating "Cart" from "Checkout" is undefined (e.g., shipping address page, order summary modal, payment gateway). | QA cannot establish the exact terminal state of the cart test cases. |
+| **"Cart is empty"** | Does "empty" solely mean zero line items, or does it also encompass a cart where items have become unavailable, expired, or have a quantity of 0? | Risk of false negatives if stock depletion renders an item invalid but not removed. |
 
 ---
 
-### 6. Clarification Questions
+## 6. Clarification Questions
 
-1. **Rule Completion:** How should the incomplete requirement end? *(e.g., "Users should not be allowed to checkout if their [cart is empty / items are out of stock / profile is incomplete / total is below minimum order value]?")*
-2. **Authentication Flow:** Are unregistered/guest users permitted to add items to the cart, or must user registration/login occur prior to adding products?
-3. **Quantity Validation:** What are the minimum and maximum quantity limits for an item in the cart? What happens if a user inputs `0` or a non-numeric/negative character?
-4. **Stock Handling:** How should the cart and checkout behave if a product in the cart becomes out of stock or has insufficient inventory before checkout is completed?
-5. **Session Handling:** Should the cart items for a registered user be saved automatically to their account profile so that items persist across different devices and sessions?
+The following questions must be answered by the Product Owner (PO) or Business Analyst (BA) before test design completion:
+
+### User Access & State
+1. Must a registered user be actively authenticated (logged in) to add items to the cart, or can an anonymous/guest user build a cart and be prompted to log in later?
+2. If an unauthenticated user tries to add items or checkout, what is the exact redirection and authentication flow?
+
+### Quantity & Modification
+3. What are the minimum and maximum allowable values when updating product quantity?
+4. How is an item removed from the cart? Does reducing the quantity to `0` automatically delete the item, or is a dedicated "Remove" button required?
+5. What input control will be used for quantity updates (free-text box, stepper controls `+/-`, or a predefined dropdown)?
+
+### Inventory & Edge Cases
+6. How should the system respond if a user updates the quantity to a number greater than the current stock level?
+7. What occurs if an item currently in the cart becomes out of stock or changes price before the user clicks checkout?
+
+### UI / UX Behavior for Empty Cart
+8. How should the restriction on an empty cart be represented in the UI:
+   * Should the "Proceed to Checkout" button be disabled/greyed out?
+   * Should the button remain clickable and display a specific user-facing error message (if so, what is the exact copy)?
+   * Should the checkout button be completely hidden when the cart has no items?
