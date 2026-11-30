@@ -1,4 +1,3 @@
-
 # AI QA Agent - Test Reviewer Agent
 
 import os
@@ -7,6 +6,7 @@ import time
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types, errors
+from datetime import datetime
 
 
 def review_test_cases(requirement, test_cases):
@@ -42,69 +42,244 @@ def review_test_cases(requirement, test_cases):
 
         print("\nTest Reviewer Agent initialized successfully!")
 
-        # STEP 4: Create prompt
+        # STEP 4: Get current system date
+        # This ensures Gemini does not generate an old or incorrect date.
+
+        current_date = datetime.now().strftime("%B %d, %Y")
+
+        print(f"Current Report Date: {current_date}")
+
+        # STEP 5: Create prompt
 
         prompt = f"""
-        You are an experienced Senior QA Engineer
-        working as a Test Reviewer Agent.
+You are an experienced Senior QA Engineer
+working as a Test Reviewer Agent.
 
-        Your task is to review the generated test cases
-        against the original software requirement.
+Your task is to review the generated test cases
+against the original software requirement.
 
-        ORIGINAL REQUIREMENT:
-        {requirement}
+CURRENT DATE:
+{current_date}
 
-        GENERATED TEST CASES:
-        {test_cases}
+IMPORTANT DATE INSTRUCTION:
+The QA Test Review Report must use exactly this date:
 
-        Review the test cases carefully using these criteria:
+{current_date}
 
-        1. Requirement Coverage:
-           Check whether all requirements are covered.
+Do not calculate, guess, assume, or generate another date.
+Do not use a date from your training data.
+Do not use an example date.
+Always use the date supplied above.
 
-        2. Duplicate Test Cases:
-           Identify test cases that test the same functionality.
+ORIGINAL REQUIREMENT:
+{requirement}
 
-        3. Positive Testing:
-           Check whether valid user actions are covered.
+GENERATED TEST CASES:
+{test_cases}
 
-        4. Negative Testing:
-           Check whether invalid user actions are covered.
+Review the test cases carefully using these criteria:
 
-        5. Boundary Testing:
-           Check quantity boundary scenarios.
+1. Requirement Coverage:
+Check whether all requirements are covered.
 
-        6. Expected Results:
-           Verify whether expected results are clear and testable.
+2. Duplicate Test Cases:
+Identify test cases that test the same functionality.
 
-        7. Missing Scenarios:
-           Identify important missing test scenarios.
+3. Positive Testing:
+Check whether valid user actions are covered.
 
-        8. Unsupported Assumptions:
-           Identify test cases that contain business rules
-           not explicitly mentioned in the requirement.
+4. Negative Testing:
+Check whether invalid user actions are covered.
 
-        IMPORTANT:
-        - Do not treat assumptions as confirmed requirements.
-        - Do not invent missing business rules.
-        - Explain every identified issue.
-        - Suggest improvements for incorrect or incomplete test cases.
+5. Boundary Testing:
+Check quantity boundary scenarios.
 
-        Generate a structured QA review report with:
+6. Expected Results:
+Verify whether expected results are clear and testable.
 
-        1. Overall Review Summary
-        2. Requirement Coverage
-        3. Duplicate Test Cases
-        4. Missing Test Scenarios
-        5. Incorrect or Unsupported Assumptions
-        6. Expected Result Review
-        7. Improvement Recommendations
-        8. Final Review Status
+Expected results must be deterministic and unambiguous.
 
-        Use simple and professional QA terminology.
-        """
+Identify expected results containing conditional outcomes
+such as "OR", "either", "may", or multiple possible outcomes.
 
-        # STEP 5: Model selection
+A test case should have one clear PASS/FAIL condition.
+
+7. Missing Scenarios:
+Identify important missing test scenarios.
+
+Only identify missing scenarios that can reasonably be
+derived from the provided requirement.
+
+If additional business information is required,
+mark it as:
+
+"Pending Product Owner Clarification"
+
+8. Unsupported Assumptions:
+Identify test cases that contain business rules
+not explicitly mentioned in the requirement.
+
+IMPORTANT:
+- Do not treat assumptions as confirmed requirements.
+- Do not invent missing business rules.
+- Explain every identified issue.
+- Suggest improvements for incorrect or incomplete test cases.
+- Do not invent test case IDs.
+- Do not assume system behavior that is not defined.
+- Clearly distinguish requirements from assumptions.
+
+Generate a structured QA review report in the following format:
+
+
+QA TEST REVIEW REPORT
+
+To: QA Engineering Team / Test Lead
+
+From: Senior QA Engineer (Test Reviewer Agent)
+
+Date: {current_date}
+
+Subject: Software Test Case Review
+
+
+1. Overall Review Summary
+
+Provide a concise summary of the quality of the generated
+test cases.
+
+
+2. Requirement Coverage Analysis
+
+Check every part of the original requirement.
+
+Where possible, provide:
+
+Requirement Clause
+Test Case Mapping
+Coverage Status
+Notes
+
+
+3. Duplicate & Redundant Test Cases
+
+Identify duplicate or overlapping test cases.
+
+For every issue provide:
+
+Test Case IDs
+Issue
+Recommendation
+
+If there are no clear duplicates, explicitly state that
+no duplicate test cases were identified.
+
+
+4. Missing Test Scenarios
+
+Identify important missing scenarios.
+
+For every scenario provide:
+
+Scenario
+Reason
+Requirement Traceability
+Clarification Required
+
+Do not invent unsupported business requirements.
+
+
+5. Incorrect or Unsupported Assumptions
+
+Identify test cases containing behavior not defined
+in the original requirement.
+
+For every issue provide:
+
+Test Case ID
+Unsupported Assumption
+Reason
+Required Clarification
+
+If the expected behavior cannot be determined from the
+requirement, mark it as:
+
+Pending Product Owner Clarification
+
+
+6. Expected Result Review
+
+Check whether expected results are:
+
+- Clear
+- Deterministic
+- Observable
+- Testable
+- Suitable for PASS/FAIL evaluation
+
+Identify expected results containing ambiguous conditions
+such as:
+
+- OR
+- either
+- may
+- might
+- multiple acceptable behaviors
+
+For every issue provide:
+
+Test Case ID
+Current Issue
+Reason
+Recommendation
+
+Do not invent the correct expected behavior if it is not
+defined in the requirement.
+
+
+7. Improvement Recommendations
+
+Provide clear and actionable recommendations for improving
+the test cases.
+
+Where appropriate, prioritize recommendations as:
+
+- Critical
+- High
+- Medium
+- Low
+
+
+8. Final Review Status
+
+Use one of the following statuses:
+
+APPROVED
+
+APPROVED WITH MINOR CHANGES
+
+NEEDS REVISION
+
+REJECTED
+
+Provide:
+
+Status
+Reason
+Next Steps
+
+
+IMPORTANT FINAL INSTRUCTION:
+
+The date shown in the report MUST be:
+
+{current_date}
+
+Do not replace this date with any other date.
+
+Use simple and professional QA terminology.
+"""
+
+        # STEP 6: Model selection
 
         models = [
             "gemini-3.8-flash",
@@ -114,7 +289,7 @@ def review_test_cases(requirement, test_cases):
         review_generated = False
         review_report = None
 
-        # STEP 6: Generate QA review report
+        # STEP 7: Generate QA review report
 
         print("\nGenerating QA Review Report using Gemini...")
 
@@ -133,7 +308,7 @@ def review_test_cases(requirement, test_cases):
 
                     if response.text and response.text.strip():
 
-                        review_report = response.text
+                        review_report = response.text.strip()
                         review_generated = True
                         break
 
@@ -171,7 +346,7 @@ def review_test_cases(requirement, test_cases):
                 "Unable to generate QA review report."
             )
 
-        # STEP 7: Save QA review report
+        # STEP 8: Save QA review report
 
         with open(
             "qa_review_report.txt",
@@ -183,8 +358,9 @@ def review_test_cases(requirement, test_cases):
 
         print("\nQA review report saved successfully!")
         print("File: qa_review_report.txt")
+        print(f"Report Date: {current_date}")
 
-        # STEP 8: Return review report
+        # STEP 9: Return review report
 
         return review_report
 
